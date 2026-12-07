@@ -48,9 +48,12 @@
     return `<p:nvSpPr><p:cNvPr id="${slide.id()}" name="${esc(name)}"/><p:cNvSpPr${txBox ? ' txBox="1"' : ''}/><p:nvPr/></p:nvSpPr>`;
   }
 
-  function runXml(text, size, bold, color, fontName) {
+  // st: { italic, underline, strike }（省略時は以前と同じ出力）
+  function runXml(text, size, bold, color, fontName, st) {
     const sz = Math.max(100, Math.round(size * 0.75 * 100));
-    const props = `lang="ja-JP" altLang="en-US" sz="${sz}"${bold ? ' b="1"' : ' b="0"'} dirty="0"`;
+    const s = st || {};
+    const extra = `${s.italic ? ' i="1"' : ''}${s.underline ? ' u="sng"' : ''}${s.strike ? ' strike="sngStrike"' : ''}`;
+    const props = `lang="ja-JP" altLang="en-US" sz="${sz}"${bold ? ' b="1"' : ' b="0"'}${extra} dirty="0"`;
     const font = `<a:latin typeface="${esc(fontName)}"/><a:ea typeface="${esc(fontName)}"/>`;
     const fill = `<a:solidFill><a:srgbClr val="${hex(color) || '1F2937'}"/></a:solidFill>`;
     if (text === '') return `<a:endParaRPr ${props}>${fill}${font}</a:endParaRPr>`;
@@ -94,10 +97,10 @@
         let paras;
         if (Array.isArray(p.runs)) {
           const rs = p.runs.filter((r) => r && r.text != null && r.text !== '');
-          paras = `<a:p><a:pPr algn="${algn}"><a:buNone/></a:pPr>${rs.map((r) => runXml(String(r.text), r.size || 14, r.bold, r.color, R.FONT_NAME)).join('')}</a:p>`;
+          paras = `<a:p><a:pPr algn="${algn}"><a:buNone/></a:pPr>${rs.map((r) => runXml(String(r.text), r.size || 14, r.bold, r.color, R.FONT_NAME, r)).join('')}</a:p>`;
         } else paras = R.fitText(p).map((line) =>
           `<a:p><a:pPr algn="${algn}"><a:lnSpc><a:spcPts val="${spc}"/></a:lnSpc><a:buNone/></a:pPr>` +
-          `${runXml(line, size, p.bold, p.color, R.FONT_NAME)}</a:p>`).join('');
+          `${runXml(line, size, p.bold, p.color, R.FONT_NAME, p)}</a:p>`).join('');
         return `<p:sp>${nv(slide, 'テキスト', true)}<p:spPr>${xfrm(x, y, p.w, p.h)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>` +
           `<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor}" rtlCol="0"><a:noAutofit/></a:bodyPr>` +
           `<a:lstStyle/>${paras}</p:txBody></p:sp>`;

@@ -30,9 +30,9 @@
  *   { t:'ellipse', x,y,w,h, fill, stroke, sw, dash }
  *   { t:'line',    x1,y1,x2,y2, stroke, sw, dash }
  *   { t:'tri',     x,y,w,h, fill, dir:'up'|'down'|'left'|'right' }
- *   { t:'text',    x,y,w,h, text, size, color, bold, align:'left'|'center'|'right', valign:'top'|'middle'|'bottom' }
+ *   { t:'text',    x,y,w,h, text, size, color, bold, italic, underline, strike, align:'left'|'center'|'right', valign:'top'|'middle'|'bottom' }
  *                  fit:'wrap'（折り返し＋収まらない分は…）|'ellipsis'（1行ごとに…）  … 省略時ははみ出す
- *   { t:'text',    x,y,w,h, runs:[{ text, size, bold, color }], align, valign }   … 1行の中で大きさや色を変える
+ *   { t:'text',    x,y,w,h, runs:[{ text, size, bold, italic, color }], align, valign }   … 1行の中で大きさや色を変える
  *   { t:'table',   x,y,w,h, columns:[...], rows:[[...]], colRatios, size,
  *                  headerFill, headerColor, border, stripe, align:[...] }
  */

@@ -4,15 +4,29 @@
   const { register } = window.GamenUI;
   const { field, fieldText, choices } = window.GamenParts;
 
+  // ラベルの書式（既定値は以前の見た目と同じ。「自動」は左 14px／上 13px）
+  const SEC = 'ラベルの書式';
+  const LABEL_FORMAT = [
+    { key: 'labelSize', label: '文字サイズ(px)', type: 'number', default: '', min: 6, max: 72, placeholder: '自動', section: SEC },
+    { key: 'labelBold', label: '太字', type: 'bool', default: true, section: SEC, row: 'style' },
+    { key: 'labelItalic', label: '斜体', type: 'bool', default: false, section: SEC, row: 'style' },
+    { key: 'labelUnderline', label: '下線', type: 'bool', default: false, section: SEC, row: 'style' },
+    { key: 'labelStrike', label: '取り消し線', type: 'bool', default: false, section: SEC, row: 'style' },
+    { key: 'labelColor', label: '文字色', type: 'color', default: '#1F2937', section: SEC },
+    { key: 'labelAlign', label: '横位置', type: 'select', default: 'left', options: [['left', '左'], ['center', '中央'], ['right', '右']], section: SEC },
+    { key: 'labelValign', label: '縦位置（左のとき）', type: 'select', default: 'auto', options: [['auto', '自動'], ['top', '上'], ['middle', '中央'], ['bottom', '下']], section: SEC },
+  ];
+
   // ラベル付き入力欄に共通のプロパティ
   const FIELD_PROPS = (label, placeholder) => [
     { key: 'label', label: 'ラベル', type: 'text', default: label },
-    { key: 'labelPos', label: 'ラベルの位置', type: 'select', default: 'left', options: [['left', '左'], ['top', '上']] },
+    { key: 'labelPos', label: 'ラベルの位置', type: 'select', default: 'left', options: [['left', '左'], ['top', '上'], ['none', '表示しない（入力欄だけ）']] },
     { key: 'labelWidth', label: 'ラベル幅（左のとき）', type: 'number', default: 120, min: 0 },
     { key: 'placeholder', label: 'プレースホルダー', type: 'text', default: placeholder },
     { key: 'value', label: '入力値', type: 'text', default: '' },
-    { key: 'required', label: '必須マーク', type: 'bool', default: false },
-    { key: 'disabled', label: '入力不可（灰色）', type: 'bool', default: false },
+    { key: 'required', label: '必須マーク', type: 'bool', default: false, format: false },
+    { key: 'disabled', label: '入力不可（灰色）', type: 'bool', default: false, format: false },
+    ...LABEL_FORMAT,
   ];
 
   register({
@@ -160,7 +174,7 @@
     size: { w: 240, h: 32 },
     props: [
       { key: 'options', label: '選択肢（カンマ区切り）', type: 'text', default: '個人,法人' },
-      { key: 'selected', label: '選択中の番号', type: 'number', default: 1, min: 0 },
+      { key: 'selected', label: '選択中の番号', type: 'number', default: 1, min: 0, format: false },
       { key: 'direction', label: '並び', type: 'select', default: 'horizontal', options: [['horizontal', '横'], ['vertical', '縦']] },
       { key: 'color', label: '色', type: 'color', default: '' },
     ],
@@ -180,7 +194,7 @@
     size: { w: 200, h: 32 },
     props: [
       { key: 'label', label: 'ラベル', type: 'text', default: '通知を受け取る' },
-      { key: 'on', label: 'オン', type: 'bool', default: true },
+      { key: 'on', label: 'オン', type: 'bool', default: true, format: false },
       { key: 'color', label: '色', type: 'color', default: '' },
     ],
     draw(p, w, h, ctx) {

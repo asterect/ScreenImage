@@ -8,7 +8,7 @@
     size: { w: 480, h: 56 },        // 置いたときの大きさ
     props: [                        // 右側の設定欄
       { key: 'steps', label: 'ステップ（カンマ区切り）', type: 'text', default: '入力,確認,完了' },
-      { key: 'current', label: '現在の番号', type: 'number', default: 1, min: 1 },
+      { key: 'current', label: '現在の番号', type: 'number', default: 1, min: 1, format: false },
       { key: 'color', label: '色', type: 'color', default: '' },   // '' はテーマ色
     ],
     draw(p, w, h, ctx) {            // 基本図形の配列を返す

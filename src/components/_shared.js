@@ -5,29 +5,59 @@
 (function () {
   'use strict';
 
+  // ラベルの書式（旧データにない項目は、以前と同じ見た目になる値を使う）
+  function labelStyle(p, ctx, top) {
+    const size = Number(p.labelSize) > 0 ? Number(p.labelSize) : (top ? 13 : 14);
+    return {
+      size, bold: p.labelBold !== false, italic: !!p.labelItalic, underline: !!p.labelUnderline, strike: !!p.labelStrike,
+      color: p.labelColor || ctx.C.ink,
+    };
+  }
+
   // ラベル付き入力欄の外枠。{ prims, box } を返し、box は入力欄部分の位置。
+  // opt.labelTop … テキストエリアのように縦に長い部品で、ラベルを1行目の高さに合わせる
   function field(p, w, h, ctx, opt) {
     const C = ctx.C;
     const out = [];
-    const label = String(p.label || '');
+    const label = p.labelPos === 'none' ? '' : String(p.label || '');
     const top = p.labelPos === 'top';
+    const align = p.labelAlign || 'left';
+    const va = p.labelValign || 'auto';
     let box;
+    let badge = null;
     if (label && top) {
-      out.push({ t: 'text', x: 0, y: 0, w, h: 22, text: label, size: 13, bold: true, color: C.ink, valign: 'top', fit: 'ellipsis' });
-      box = { x: 0, y: 26, w, h: h - 26 };
+      const st = labelStyle(p, ctx, true);
+      const lh = Math.max(22, Math.ceil(st.size * 1.35) + 4);
+      const tw = Math.min(ctx.measure(label, st.size, st.bold, st.italic), w);
+      const textW = p.required && align === 'right' ? w - 40 : w;
+      out.push({ t: 'text', x: 0, y: 0, w: textW, h: lh, text: label, ...st, align, valign: 'top', fit: 'ellipsis' });
+      if (p.required) {
+        const start = align === 'center' ? (w - tw) / 2 : 0;
+        const bx = align === 'right' ? w - 32 : Math.min(start + tw, w - 40) + 8;
+        badge = { x: bx, y: Math.max(2, (st.size * 1.35) / 2 - 9) };
+      }
+      box = { x: 0, y: lh + 4, w, h: h - lh - 4 };
     } else if (label && Number(p.labelWidth) > 0) {
+      const st = labelStyle(p, ctx, false);
       const lw = Number(p.labelWidth);
+      // ラベルを置く高さと縦位置。auto は以前と同じ（テキストエリアは1行目、それ以外は中央）
+      let lhh = opt && opt.labelTop ? 38 : h, lva = 'middle';
+      if (va === 'top' || va === 'bottom') { lhh = h; lva = va; }
+      else if (va === 'middle') { lhh = h; }
       // 必須マークはラベル欄の右端に揃えて置く（ラベルが長くても入力欄に重ならない）
-      out.push({ t: 'text', x: 0, y: 0, w: lw - 12 - (p.required ? 40 : 0), h: opt && opt.labelTop ? 38 : h, text: label, size: 14, bold: true, color: C.ink, fit: 'wrap' });
+      out.push({ t: 'text', x: 0, y: 0, w: lw - 12 - (p.required ? 40 : 0), h: lhh, text: label, ...st, align, valign: lva, fit: 'wrap' });
+      if (p.required) {
+        const line = st.size * 1.35;
+        const cy = lva === 'top' ? line / 2 : lva === 'bottom' ? h - line / 2 : lhh / 2;
+        badge = { x: lw - 12 - 32, y: cy - 9 };
+      }
       box = { x: lw, y: 0, w: w - lw, h };
     } else {
       box = { x: 0, y: 0, w, h };
     }
-    if (label && p.required && (top || Number(p.labelWidth) > 0)) {
-      const bx = top ? Math.min(ctx.measure(label, 13, true), w - 40) + 8 : Number(p.labelWidth) - 12 - 32;
-      const by = top ? 2 : (opt && opt.labelTop ? 19 : h / 2) - 9;
-      out.push({ t: 'rect', x: bx, y: by, w: 32, h: 18, r: 3, fill: C.danger });
-      out.push({ t: 'text', x: bx, y: by, w: 32, h: 18, text: '必須', size: 11, bold: true, color: '#FFFFFF', align: 'center' });
+    if (badge) {
+      out.push({ t: 'rect', x: badge.x, y: badge.y, w: 32, h: 18, r: 3, fill: C.danger });
+      out.push({ t: 'text', x: badge.x, y: badge.y, w: 32, h: 18, text: '必須', size: 11, bold: true, color: '#FFFFFF', align: 'center' });
     }
     out.push({ t: 'rect', ...box, r: 4, fill: p.disabled ? C.soft : C.paper, stroke: C.line });
     return { prims: out, box };
@@ -61,5 +91,5 @@
     return out;
   }
 
-  window.GamenParts = { field, fieldText, choices };
+  window.GamenParts = { field, fieldText, choices, labelStyle };
 })();

@@ -11,7 +11,7 @@
     props: [
       { key: 'title', label: 'システム名', type: 'text', default: '顧客管理システム' },
       { key: 'user', label: 'ログインユーザー', type: 'text', default: '営業部　山田 太郎' },
-      { key: 'logout', label: 'ログアウトボタン', type: 'bool', default: true },
+      { key: 'logout', label: 'ログアウトボタン', type: 'bool', default: true, format: false },
       { key: 'color', label: '背景色', type: 'color', default: '' },
     ],
     draw(p, w, h, ctx) {
@@ -40,7 +40,7 @@
     size: { w: 220, h: 664 },
     props: [
       { key: 'items', label: 'メニュー（1行に1つ）', type: 'textarea', default: 'ホーム\n顧客検索\n顧客登録\n口座照会\n取引履歴\n帳票出力\n設定' },
-      { key: 'active', label: '選択中の番号', type: 'number', default: 2, min: 0 },
+      { key: 'active', label: '選択中の番号', type: 'number', default: 2, min: 0, format: false },
       { key: 'color', label: '強調色', type: 'color', default: '' },
     ],
     draw(p, w, h, ctx) {

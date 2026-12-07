@@ -34,14 +34,17 @@
     props: [
       { key: 'text', label: '文字', type: 'textarea', default: '検索条件を入力して「検索」を押してください。' },
       { key: 'size', label: '文字サイズ(px)', type: 'number', default: 14, min: 8, max: 72 },
-      { key: 'bold', label: '太字', type: 'bool', default: false },
+      { key: 'bold', label: '太字', type: 'bool', default: false, row: 'style' },
+      { key: 'italic', label: '斜体', type: 'bool', default: false, row: 'style' },
+      { key: 'underline', label: '下線', type: 'bool', default: false, row: 'style' },
+      { key: 'strike', label: '取り消し線', type: 'bool', default: false, row: 'style' },
       { key: 'align', label: '横位置', type: 'select', default: 'left', options: [['left', '左'], ['center', '中央'], ['right', '右']] },
       { key: 'valign', label: '縦位置', type: 'select', default: 'middle', options: [['top', '上'], ['middle', '中央'], ['bottom', '下']] },
       { key: 'fit', label: '枠に収まらないとき', type: 'select', default: 'wrap', options: [['wrap', '折り返して、残りは「…」'], ['ellipsis', '折り返さずに「…」'], ['none', 'そのまま（はみ出す）']] },
       { key: 'color', label: '文字色', type: 'color', default: '#1F2937' },
     ],
     draw(p, w, h, ctx) {
-      return [{ t: 'text', x: 0, y: 0, w, h, text: p.text, size: Number(p.size) || 14, bold: p.bold, color: p.color || ctx.C.ink, align: p.align, valign: p.valign, fit: p.fit === 'none' ? null : (p.fit || 'wrap') }];
+      return [{ t: 'text', x: 0, y: 0, w, h, text: p.text, size: Number(p.size) || 14, bold: p.bold, italic: p.italic, underline: p.underline, strike: p.strike, color: p.color || ctx.C.ink, align: p.align, valign: p.valign, fit: p.fit === 'none' ? null : (p.fit || 'wrap') }];
     },
   });
 
@@ -94,7 +97,7 @@
     size: { w: 640, h: 44 },
     props: [
       { key: 'tabs', label: 'タブ（カンマ区切り）', type: 'text', default: '基本情報,口座情報,取引履歴,対応メモ' },
-      { key: 'active', label: '選択中の番号', type: 'number', default: 1, min: 0 },
+      { key: 'active', label: '選択中の番号', type: 'number', default: 1, min: 0, format: false },
       { key: 'color', label: '色', type: 'color', default: '' },
     ],
     draw(p, w, h, ctx) {
@@ -150,8 +153,8 @@
     size: { w: 360, h: 32 },
     props: [
       { key: 'total', label: '総件数の表示', type: 'text', default: '全 128 件' },
-      { key: 'pages', label: 'ページ数', type: 'number', default: 5, min: 1, max: 9 },
-      { key: 'current', label: '現在のページ', type: 'number', default: 1, min: 1 },
+      { key: 'pages', label: 'ページ数', type: 'number', default: 5, min: 1, max: 9, format: false },
+      { key: 'current', label: '現在のページ', type: 'number', default: 1, min: 1, format: false },
       { key: 'color', label: '色', type: 'color', default: '' },
     ],
     draw(p, w, h, ctx) {

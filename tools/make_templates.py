@@ -1,4 +1,4 @@
-"""業務システムでよく使う画面のテンプレート（templates/業務画面テンプレート.json）を作る。
+"""業務システムでよく使う画面のテンプレート（templates/business-screens.json）を作る。
 中身はすべて架空のデータ。パネルの中の部品は、パネルごとにグループ化しておく。"""
 import json, pathlib, itertools
 
@@ -37,6 +37,10 @@ def group_panels(items):
     if len(frame_ids) > 1:
         g = f'g{next(n)}'
         for i in frame_ids: i['group'] = g
+    # 共通の枠と、画面全体を覆う背景はロックしておく（誤って動かさないように）
+    for i in frame_ids: i['locked'] = True
+    for i in items:
+        if i['type'] == 'panel' and i['w'] >= 1280 and i['h'] >= 720: i['locked'] = True
     for p in [i for i in items if i['type'] == 'panel']:
         inside = [i for i in items if i is not p and 'group' not in i and i['x'] >= p['x'] and i['y'] >= p['y']
                   and i['x'] + i['w'] <= p['x'] + p['w'] and i['y'] + i['h'] <= p['y'] + p['h']]
@@ -347,8 +351,8 @@ page('システムエラー', [
 ])
 
 doc = {'app': 'gamen-editor', 'version': 1, 'title': '業務システム画面テンプレート',
-       'size': {'w': 1280, 'h': 720}, 'theme': {'primary': '#2457C5'}, 'pages': pages}
-out = pathlib.Path(__file__).resolve().parent.parent / 'templates' / '業務画面テンプレート.json'
+       'size': {'w': 1280, 'h': 720}, 'theme': {'primary': '#2457C5', 'palette': ['#2457C5', '#1F2937', '#64748B', '#DC2626', '#16A34A', '#D97706']}, 'pages': pages}
+out = pathlib.Path(__file__).resolve().parent.parent / 'templates' / 'business-screens.json'
 out.parent.mkdir(exist_ok=True)
 out.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding='utf-8')
 print(out, len(pages), 'pages', sum(len(p['items']) for p in pages), 'items')

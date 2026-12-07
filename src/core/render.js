@@ -34,9 +34,9 @@
   }
 
   let measureCanvas = null;
-  function measure(text, size, bold) {
+  function measure(text, size, bold, italic) {
     if (!measureCanvas) measureCanvas = document.createElement('canvas').getContext('2d');
-    measureCanvas.font = `${bold ? 'bold ' : ''}${size}px ${FONT_STACK}`;
+    measureCanvas.font = `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${size}px ${FONT_STACK}`;
     const lines = String(text == null ? '' : text).split('\n');
     return Math.max(...lines.map((l) => measureCanvas.measureText(l).width));
   }
@@ -113,6 +113,24 @@
     return { colW, colX, rowH, rowCount, align };
   }
 
+  // 太字・斜体（指定のないものは属性を出さない＝以前と同じ出力）
+  // 下線・取り消し線は SVG の text-decoration を使わない。縦位置の指定（dominant-baseline）と
+  // 組み合わせると、ブラウザによって線が文字の上にずれるため、線を自分で引く（decoLines）。
+  function styleAttrs(p) {
+    return `${p.bold ? ' font-weight="bold"' : ''}${p.italic ? ' font-style="italic"' : ''}`;
+  }
+  // 1行分の下線・取り消し線。cy は行の中心（dominant-baseline="central" の位置）
+  function decoLines(p, line, x, cy, anchor) {
+    if (!(p.underline || p.strike) || !line) return '';
+    const size = p.size || 14;
+    const w = measure(line, size, p.bold, p.italic);
+    const x1 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+    const sw = Math.max(1, size / 15);
+    const color = esc(p.color || C.ink);
+    const ln = (y) => `<line x1="${n(x1)}" y1="${n(y)}" x2="${n(x1 + w)}" y2="${n(y)}" stroke="${color}" stroke-width="${n(sw)}"/>`;
+    return (p.underline ? ln(cy + size * 0.5) : '') + (p.strike ? ln(cy + size * 0.02) : '');
+  }
+
   // 大きさの違う文字を1行に並べる（例：「3,250,000」＋「円」）。ベースラインを揃える。
   function runsSVG(p) {
     const runs = p.runs.filter((r) => r && r.text != null && r.text !== '');
@@ -123,7 +141,7 @@
     const x = al === 'center' ? p.x + p.w / 2 : al === 'right' ? p.x + p.w : p.x;
     const anchor = al === 'center' ? 'middle' : al === 'right' ? 'end' : 'start';
     return `<text x="${n(x)}" y="${n(base)}" text-anchor="${anchor}">` + runs.map((r) =>
-      `<tspan font-size="${n(r.size || 14)}"${r.bold ? ' font-weight="bold"' : ''} fill="${esc(r.color || C.ink)}">${esc(r.text)}</tspan>`).join('') + '</text>';
+      `<tspan font-size="${n(r.size || 14)}"${styleAttrs(r)} fill="${esc(r.color || C.ink)}">${esc(r.text)}</tspan>`).join('') + '</text>';
   }
 
   // ---- 文字の折り返し・省略 ----------------------------------------------
@@ -134,19 +152,19 @@
   const NO_LINE_START = '、。，．,.）)］]｝}」』〉》】〕・：；:;！!？?ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々〜…';
   let overflowHit = false; // 直近の描画で文字が収まらなかったか（エディタの警告表示用）
 
-  function ellipsize(line, size, bold, w) {
-    if (measure(line, size, bold) <= w) return line;
+  function ellipsize(line, size, bold, w, italic) {
+    if (measure(line, size, bold, italic) <= w) return line;
     let s = line;
-    while (s.length && measure(s + '…', size, bold) > w) s = s.slice(0, -1);
+    while (s.length && measure(s + '…', size, bold, italic) > w) s = s.slice(0, -1);
     return s + '…';
   }
 
-  function wrapParagraph(text, size, bold, w) {
+  function wrapParagraph(text, size, bold, w, italic) {
     const out = [];
     let cur = '';
     for (const ch of text) {
       if (cur === '' && ch === ' ') continue;
-      if (measure(cur + ch, size, bold) <= w || cur === '') { cur += ch; continue; }
+      if (measure(cur + ch, size, bold, italic) <= w || cur === '') { cur += ch; continue; }
       if (NO_LINE_START.includes(ch)) { out.push(cur + ch); cur = ''; continue; } // 句読点は行頭に置かない
       const sp = cur.lastIndexOf(' ');
       if (/[A-Za-z0-9]/.test(ch) && sp > 0 && /[A-Za-z0-9]$/.test(cur)) { // 英単語は途中で切らない
@@ -164,13 +182,13 @@
     if (!p.fit || !(p.w > 0)) return raw;
     const lh = size * LINE_HEIGHT;
     const maxLines = Math.max(1, Math.floor((p.h + 0.5) / lh));
-    let lines = p.fit === 'wrap' ? raw.flatMap((l) => wrapParagraph(l, size, p.bold, p.w)) : raw.slice();
+    let lines = p.fit === 'wrap' ? raw.flatMap((l) => wrapParagraph(l, size, p.bold, p.w, p.italic)) : raw.slice();
     let cut = false;
     if (lines.length > maxLines) { lines = lines.slice(0, maxLines); cut = true; }
-    lines = lines.map((l) => { const f = ellipsize(l, size, p.bold, p.w); if (f !== l) cut = true; return f; });
+    lines = lines.map((l) => { const f = ellipsize(l, size, p.bold, p.w, p.italic); if (f !== l) cut = true; return f; });
     if (cut) {
       const i = lines.length - 1;
-      if (!lines[i].endsWith('…')) lines[i] = ellipsize(lines[i] + '…', size, p.bold, p.w);
+      if (!lines[i].endsWith('…')) lines[i] = ellipsize(lines[i] + '…', size, p.bold, p.w, p.italic);
     }
     if (cut) overflowHit = true;
     return lines;
@@ -188,7 +206,8 @@
     const x = al === 'center' ? p.x + p.w / 2 : al === 'right' ? p.x + p.w : p.x;
     const anchor = al === 'center' ? 'middle' : al === 'right' ? 'end' : 'start';
     return ls.map((line, i) => `<text x="${n(x)}" y="${n(top + lh * i + lh / 2)}" font-size="${n(size)}"` +
-      `${p.bold ? ' font-weight="bold"' : ''} fill="${esc(p.color || C.ink)}" text-anchor="${anchor}" dominant-baseline="central">${esc(line)}</text>`).join('');
+      `${styleAttrs(p)} fill="${esc(p.color || C.ink)}" text-anchor="${anchor}" dominant-baseline="central">${esc(line)}</text>` +
+      decoLines(p, line, x, top + lh * i + lh / 2, anchor)).join('');
   }
 
   function tableSVG(p) {
